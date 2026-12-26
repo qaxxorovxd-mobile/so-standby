@@ -146,7 +146,7 @@ class L10n {
   String get burnInFooter => _t('Tasvir har daqiqada sezilmas darajada siljiydi.', 'Content shifts slightly every minute.', 'Изображение слегка смещается каждую минуту.');
   String get permissions => _t('Ruxsatlar', 'Permissions', 'Разрешения');
   String get about => _t('Ilova haqida', 'About', 'О приложении');
-  String get hintSwipe => _t('Chapga/o\'ngga suring — keyingi ekran', 'Swipe sideways for 13 views · up/down on Clock for 10 styles', 'Листайте влево/вправо');
+  String get hintSwipe => _t('Chapga/o\'ngga suring — keyingi ekran', 'Swipe sideways for 14 views · up/down on Clock for 10 styles', 'Листайте влево/вправо');
   String get hintClockStyles => _t('Yuqoriga/pastga — soat uslubi', 'Swipe up/down for clock styles', 'Вверх/вниз — стиль часов');
   String get hintLongPress => _t('Uzoq bosing — sozlamalar', 'Long‑press for settings', 'Удерживайте — настройки');
   String get refresh => _t('Yangilash', 'Refresh', 'Обновить');

@@ -34,6 +34,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private var powerReceiver: BroadcastReceiver? = null
+    private var study: StudyTools? = null
 
     override fun onResume() {
         super.onResume()
@@ -57,6 +58,8 @@ class MainActivity : FlutterActivity() {
         MediaListenerService.enabled = false
         MediaListenerService.onEvent = null
         FocusSession.update(this, false)
+        study?.release()
+        study = null
         powerReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
         powerReceiver = null
         super.onDestroy()
@@ -64,6 +67,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        study = StudyTools(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "so_standby/study"))
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "so_standby/notifications").setStreamHandler(
             object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {

@@ -22,7 +22,7 @@
 
 ## Features
 
-- **23 StandBy views.** Swipe left or right through 13 pages. On the Clock page, swipe up or down to pick one of 10 clock styles.
+- **24 StandBy views.** Swipe left or right through 14 pages. On the Clock page, swipe up or down to pick one of 10 clock styles.
 - **Portrait and landscape.** Every view has its own layout for each orientation.
 - **iOS look.** Black background, Apple system colors, and Inter typography (the closest open font to SF Pro) in bold weights with tabular digits.
 - **Live weather.** Uses [Open‑Meteo](https://open-meteo.com) (no API key), your current location or a city you pick, and shows hourly forecasts.
@@ -46,6 +46,17 @@ You can preview both animations, or turn the feature off, in **Settings → Char
   <img src="docs/screenshots/charging-cable.jpg" width="49%" />
   <img src="docs/screenshots/charging-wireless.jpg" width="49%" />
 </p>
+
+### 📚 Study page
+
+A still, dark desk page. It is the last page, so swiping right from the first page opens it.
+
+- Exact time with seconds, today's date, battery level and how long you have studied today.
+- **Focus** and **Break** countdowns (5-minute steps) and a **Stopwatch**, with start, stop and reset. The mode and length controls disappear while the timer runs. The timer keeps its place if you change page or close the app.
+- **Flashlight button:** tap it for the rear flashlight, or hold it to turn the whole screen white at full brightness. Tap anywhere to turn the white screen off.
+- When a countdown ends the phone vibrates and plays one short sound. The speaker button turns the sound off. The alert needs So StandBy to be running; if Android has closed it, the timer shows as finished the next time you open the app.
+- Notifications appear only as a number, with no sender or text. StandBy Focus stays on here even if notification animations are off. Blocking system pop-ups needs the same Do Not Disturb access as the banners below.
+- Plugging in a charger does not start the charging animation on this page.
 
 ### Notification banners
 
@@ -73,7 +84,7 @@ Enable **Settings → Notifications → Notification Access** and **StandBy Focu
 | 4 | Date + Weather | 11 | Date + Calendar |
 | 5 | Analog + Calendar | 12 | Stopwatch with laps |
 | 6 | Digital + Calendar | 13 | Now Playing (media controls) |
-| 7 | Weather forecast card | | |
+| 7 | Weather forecast card | 14 | **Study: clock, timer and lights without distractions** |
 
 ### Clock styles (swipe up/down)
 

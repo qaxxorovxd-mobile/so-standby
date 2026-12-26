@@ -11,6 +11,7 @@ import '../core/settings.dart';
 import '../core/style.dart';
 import '../services/power.dart';
 import '../services/notifications.dart';
+import '../services/study.dart';
 import '../widgets/notification_banner.dart';
 import '../widgets/analog_clock.dart';
 import '../widgets/charging_overlay.dart';
@@ -19,6 +20,7 @@ import '../widgets/ios_surface.dart';
 import 'more_pages.dart';
 import 'pages.dart';
 import 'settings_sheet.dart';
+import 'study_page.dart';
 
 class StandbyScreen extends StatefulWidget {
   const StandbyScreen({super.key});
@@ -28,7 +30,8 @@ class StandbyScreen extends StatefulWidget {
 }
 
 class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserver {
-  static const _pageCount = 13;
+  static const _pageCount = 14;
+  static const _studyPage = 13;
   static const _loopBase = 600; // large multiple of page count for infinite swiping
 
   late final PageController _pc;
@@ -44,7 +47,21 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
   bool _foreground = true;
   bool _settingsOpen = false;
 
-  bool get _canNotify => _foreground && !_settingsOpen && _charge == null && _s.notificationAnimation;
+  // Study page: notifications are counted, never shown.
+  late final StudyTimer _study;
+  final _studyDevice = StudyDevice();
+  final _quietKeys = <String>{};
+  final _quietCount = ValueNotifier<int>(0);
+  bool get _studying => _page == _studyPage;
+
+  void _clearQuiet() {
+    _quietKeys.clear();
+    _quietCount.value = 0;
+  }
+
+  // Studying keeps Focus on even when banners are off, so pop-ups stay away.
+  bool get _canNotify =>
+      _foreground && !_settingsOpen && _charge == null && (_studying || _s.notificationAnimation);
 
   void _configureNotifications() {
     if (!_canNotify) _notices.clear();
@@ -58,10 +75,17 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
     switch (event['type']) {
       case 'clear':
         _notices.clear();
+        _clearQuiet();
       case 'removed':
         _notices.remove(event['key'] as String? ?? '');
+        _quietKeys.remove(event['key']);
+        _quietCount.value = _quietKeys.length;
       case 'posted':
-        if (_canNotify && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        if (_studying) {
+          final key = event['key'] as String? ?? '';
+          if (_canNotify && key.isNotEmpty) _quietKeys.add(key);
+          _quietCount.value = _quietKeys.length;
+        } else if (_canNotify && (ModalRoute.of(context)?.isCurrent ?? false)) {
           _notices.add(StandbyNotice.fromMap(event));
         }
     }
@@ -81,6 +105,7 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
     WidgetsBinding.instance.addObserver(this);
     _s = SettingsScope.read(context);
     _page = _s.lastPage.clamp(0, _pageCount - 1);
+    _study = StudyTimer(_s, onFinished: (_) => unawaited(_studyDevice.alert(sound: _s.studySound)));
     _pc = PageController(initialPage: _loopBase * _pageCount + _page);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _applyWakelock();
@@ -129,6 +154,8 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
 
   void _onCharge(ChargeEvent e) {
     if (!mounted || !_s.chargeAnimation || _charge != null) return;
+    // Plugging in must not interrupt studying; the preview in Settings still plays.
+    if (_studying && !_settingsOpen) return;
     // Close any open sheet/route so the animation is visible.
     Navigator.of(context).popUntil((r) => r.isFirst);
     _chromeTimer?.cancel();
@@ -186,6 +213,7 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
       sv.weather.refresh();
       sv.media.checkAccess();
       _applyWakelock();
+      _study.checkDeadline();
     }
   }
 
@@ -196,6 +224,9 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
     _s.removeListener(_configureNotifications);
     _notificationService.dispose();
     _notices.dispose();
+    _study.dispose();
+    _studyDevice.dispose();
+    _quietCount.dispose();
     _chromeTimer?.cancel();
     _backTimer?.cancel();
     _powerSub?.cancel();
@@ -253,7 +284,8 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
     9 => const DayProgressPage(),
     10 => const SplitPage(first: DateTile(), second: CalendarTile()),
     11 => const StopwatchPage(),
-    _ => const MediaPage(),
+    12 => const MediaPage(),
+    _ => StudyPage(timer: _study, device: _studyDevice, quietCount: _quietCount),
   };
 
   @override
@@ -267,8 +299,14 @@ class _StandbyScreenState extends State<StandbyScreen> with WidgetsBindingObserv
       onPageChanged: (i) {
         final p = i % _pageCount;
         HapticFeedback.selectionClick();
+        final wasStudying = _studying;
         setState(() => _page = p);
         s.lastPage = p;
+        if (wasStudying != _studying) {
+          _notices.clear();
+          _clearQuiet();
+          _configureNotifications();
+        }
         if (_charge == null) _showChrome(const Duration(milliseconds: 1600));
       },
       itemBuilder: (context, i) => PageDepth(controller: _pc, index: i, child: _pageFor(i % _pageCount)),

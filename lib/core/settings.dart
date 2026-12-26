@@ -66,6 +66,10 @@ class AppSettings extends ChangeNotifier {
   bool get notificationPreviews => _p.getBool('notificationPreviews') ?? true;
   set notificationPreviews(bool v) => _set('notificationPreviews', v);
 
+  /// Sound at the end of a study session; it always vibrates.
+  bool get studySound => _p.getBool('studySound') ?? true;
+  set studySound(bool v) => _set('studySound', v);
+
   bool get burnIn => _p.getBool('burnIn') ?? true;
   set burnIn(bool v) => _set('burnIn', v);
 
